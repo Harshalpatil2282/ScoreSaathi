@@ -1,0 +1,218 @@
+/* ============================================================================
+   ScoreSaathi Design System Tokens (Light + Matte Charcoal Dark Mode)
+   Dark mode palette inspired by Google AI Studio: rich neutral charcoal
+   canvas (#131314), lifted graphite sidebar (#1E1F20), subtle hairlines
+   (#2D2F31), crisp soft-white typography (#E8EAED), calm amber/teal/blue
+   accents with WCAG-friendly contrast in every state.
+   ============================================================================ */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Brand Palette */
+  --color-navy-950: #0B1D30;
+  --color-navy-900: #0F2942;
+  --color-navy-800: #163A5F;
+  --color-navy-700: #1E4E7E;
+  --color-navy-100: #E6EFF7;
+  --color-navy-50:  #F2F6FA;
+
+  /* Primary interactive surface & accents */
+  --color-accent:       #0F2942;
+  --color-accent-hover: #163A5F;
+  --color-accent-text:  #FFFFFF;
+  --color-link:         #1E4E7E;
+  --color-brand-text:   #0B1D30;
+  --color-brand-icon-bg:#0F2942;
+
+  /* Positive / Verified (Teal & Emerald) */
+  --color-teal-700: #0F766E;
+  --color-teal-600: #0D9488;
+  --color-teal-500: #14B8A6;
+  --color-teal-100: #CCFBF1;
+  --color-teal-50:  #F0FDFA;
+  --color-teal-border: #99F6E4;
+
+  /* Semantic Status */
+  --color-success-text:   #065F46;
+  --color-success-main:   #059669;
+  --color-success-bg:     #ECFDF5;
+  --color-success-border: #A7F3D0;
+
+  --color-warning-text:   #92400E;
+  --color-warning-title:  #78350F;
+  --color-warning-main:   #D97706;
+  --color-warning-bg:     #FFFBEB;
+  --color-warning-border: #FDE68A;
+
+  --color-danger-text:    #991B1B;
+  --color-danger-main:    #DC2626;
+  --color-danger-hover:   #B91C1C;
+  --color-danger-bg:      #FEF2F2;
+  --color-danger-border:  #FECACA;
+
+  --color-info-text:      #1E40AF;
+  --color-info-bg:        #EFF6FF;
+  --color-info-border:    #BFDBFE;
+
+  /* Neutral Surfaces */
+  --color-bg-app:       #F6F8FB;
+  --color-bg-surface:   #FFFFFF;
+  --color-bg-elevated:  #FFFFFF;
+  --color-bg-sidebar:   #FFFFFF;
+  --color-bg-topbar:    #FFFFFF;
+  --color-bg-subtle:    #F1F5F9;
+  --color-bg-hover:     #FAFBFD;
+  --color-bg-active:    #F2F6FA;
+  --color-bg-muted:     #E2E8F0;
+  --color-bg-input:     #FFFFFF;
+  --color-bg-cta:       #0F2942;
+
+  /* Borders */
+  --color-border:        #E2E8F0;
+  --color-border-strong: #CBD5E1;
+
+  /* Text */
+  --color-text-primary:   #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-muted:     #64748B;
+  --color-text-inverse:   #FFFFFF;
+
+  /* Charts */
+  --chart-grid:    #E2E8F0;
+  --chart-tick:    #475569;
+  --chart-line:    #0F2942;
+  --chart-bar-bg:  #64748B;
+  --chart-tooltip-bg: #FFFFFF;
+  --chart-tooltip-border: #CBD5E1;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+  --shadow-preview: 0 20px 50px rgba(15, 41, 66, 0.08);
+  --overlay-bg: rgba(15, 23, 42, 0.45);
+  --focus-ring: rgba(30, 78, 126, 0.18);
+
+  /* Typography */
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans:    'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Radii */
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-xl:   18px;
+  --radius-full: 9999px;
+
+  /* Layout */
+  --sidebar-width: 252px;
+  --topbar-height: 64px;
+  --content-max:   1280px;
+
+  /* Spacing scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+}
+
+/* ============================================================================
+   DARK MODE — Matte Charcoal Neutral Theme (Google AI Studio aesthetic)
+   ============================================================================ */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Brand Palette remapped cleanly for dark contrast */
+  --color-navy-950: #F1F3F4;
+  --color-navy-900: #E8EAED;
+  --color-navy-800: #C8CCD0;
+  --color-navy-700: #8AB4F8;
+  --color-navy-100: #282B2E;
+  --color-navy-50:  #242628;
+
+  /* Primary interactive surface & accents */
+  --color-accent:       #2C2E31;
+  --color-accent-hover: #383B3F;
+  --color-accent-text:  #F1F3F4;
+  --color-link:         #8AB4F8;
+  --color-brand-text:   #F1F3F4;
+  --color-brand-icon-bg:#2C2E31;
+
+  /* Positive / Verified (Crisp accessible mint-teal) */
+  --color-teal-700: #5EEAD4;
+  --color-teal-600: #14B8A6;
+  --color-teal-500: #2DD4BF;
+  --color-teal-100: #12332D;
+  --color-teal-50:  #102622;
+  --color-teal-border: #1F5B50;
+
+  /* Semantic Status — matching Google AI Studio's refined low-glare tones */
+  --color-success-text:   #6EE7B7;
+  --color-success-main:   #34D399;
+  --color-success-bg:     #0E2720;
+  --color-success-border: #1E5445;
+
+  --color-warning-text:   #E8DAB2;
+  --color-warning-title:  #F6C143;
+  --color-warning-main:   #F5B942;
+  --color-warning-bg:     #2B2514;
+  --color-warning-border: #59471D;
+
+  --color-danger-text:    #FCA5A5;
+  --color-danger-main:    #F87171;
+  --color-danger-hover:   #EF4444;
+  --color-danger-bg:      #2F1718;
+  --color-danger-border:  #662A2D;
+
+  --color-info-text:      #9EC5FE;
+  --color-info-bg:        #162233;
+  --color-info-border:    #2A4365;
+
+  /* Neutral Surfaces (Exact Google AI Studio hierarchy) */
+  --color-bg-app:       #131314;
+  --color-bg-surface:   #1B1C1D;
+  --color-bg-elevated:  #242526;
+  --color-bg-sidebar:   #1E1F20;
+  --color-bg-topbar:    #18191A;
+  --color-bg-subtle:    #222325;
+  --color-bg-hover:     #26282A;
+  --color-bg-active:    #2D2E30;
+  --color-bg-muted:     #323437;
+  --color-bg-input:     #161718;
+  --color-bg-cta:       #1E1F20;
+
+  /* Borders */
+  --color-border:        #2B2D2F;
+  --color-border-strong: #3C4043;
+
+  /* Text */
+  --color-text-primary:   #E8EAED;
+  --color-text-secondary: #B4B8BC;
+  --color-text-muted:     #888E93;
+  --color-text-inverse:   #131314;
+
+  /* Charts */
+  --chart-grid:           #2C2E30;
+  --chart-tick:           #A3A8AD;
+  --chart-line:           #8AB4F8;
+  --chart-bar-bg:         #6C7278;
+  --chart-tooltip-bg:     #242526;
+  --chart-tooltip-border: #3C4043;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.42);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.50);
+  --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.65);
+  --shadow-preview: 0 20px 55px rgba(0, 0, 0, 0.55);
+  --overlay-bg: rgba(0, 0, 0, 0.68);
+  --focus-ring: rgba(138, 180, 248, 0.28);
+}
