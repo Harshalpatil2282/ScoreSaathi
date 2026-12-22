@@ -1,0 +1,563 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum PreferredLanguage {
+  en
+  hi
+  mr
+}
+
+enum ConsentType {
+  DATA_PROCESSING
+  PDF_STORAGE
+  AI_ANALYSIS
+  REMINDERS
+  MARKETING_COMMUNICATIONS
+}
+
+enum CreditBureau {
+  CIBIL
+  EXPERIAN
+  EQUIFAX
+  CRIF_HIGH_MARK
+  SYNTHETIC_DEMO
+  OTHER
+}
+
+enum ReportStatus {
+  UPLOADED
+  PROCESSING
+  EXTRACTED
+  NEEDS_MANUAL_ENTRY
+  CONFIRMED
+  FAILED
+}
+
+enum AccountType {
+  CREDIT_CARD
+  PERSONAL_LOAN
+  HOME_LOAN
+  AUTO_LOAN
+  EDUCATION_LOAN
+  GOLD_LOAN
+  CONSUMER_DURABLE_LOAN
+  BUSINESS_LOAN
+  OVERDRAFT
+  OTHER
+}
+
+enum OwnershipType {
+  INDIVIDUAL
+  JOINT
+  GUARANTOR
+  OTHER
+}
+
+enum AccountStatus {
+  ACTIVE
+  CLOSED
+  OVERDUE
+  SETTLED
+  WRITTEN_OFF
+  RESTRUCTURED
+  UNKNOWN
+}
+
+enum PriorityLevel {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum PaymentStepCategory {
+  MANDATORY_EMI
+  MANDATORY_MIN_DUE
+  OVERDUE_CLEARANCE
+  UTILISATION_REDUCTION
+  HIGH_INTEREST
+}
+
+enum ActionCompletionStatus {
+  PENDING
+  COMPLETED
+  PARTIAL
+  SKIPPED
+}
+
+enum VerificationStatus {
+  VERIFIED
+  PARTIALLY_VERIFIED
+  NOT_YET_REFLECTED
+  NO_EXPECTED_CHANGE
+  REQUIRES_MANUAL_REVIEW
+}
+
+enum DisputeStatus {
+  DRAFT
+  READY_TO_SUBMIT
+  SUBMITTED_TO_LENDER
+  SUBMITTED_TO_BUREAU
+  UNDER_REVIEW
+  RESOLVED
+  REJECTED
+  ESCALATED_OMBUDSMAN
+}
+
+enum NotificationType {
+  PAYMENT_DUE
+  RECOMMENDED_PAYMENT
+  OVERDUE_ALERT
+  REPORTING_REFERENCE
+  DISPUTE_TIMELINE
+  VERIFICATION_READY
+  SYSTEM
+}
+
+// ============================================================================
+// MODELS
+// ============================================================================
+
+model User {
+  id                  String               @id @default(uuid()) @db.Uuid
+  email               String               @unique @db.VarChar(255)
+  passwordHash        String               @db.VarChar(255)
+  fullName            String               @db.VarChar(120)
+  preferredLanguage   PreferredLanguage    @default(en)
+  emailVerified       Boolean              @default(false)
+  isDemoAccount       Boolean              @default(false)
+  isActive            Boolean              @default(true)
+  lastLoginAt         DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  profile             UserProfile?
+  consents            Consent[]
+  refreshSessions     RefreshSession[]
+  passwordResetTokens PasswordResetToken[]
+  creditReports       CreditReport[]
+  creditAccounts      CreditAccount[]
+  paymentPlans        PaymentPlan[]
+  reportComparisons   ReportComparison[]
+  disputes            Dispute[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+
+  @@index([email])
+  @@map("users")
+}
+
+model UserProfile {
+  id                    String   @id @default(uuid()) @db.Uuid
+  userId                String   @unique @db.Uuid
+  phone                 String?  @db.VarChar(20)
+  city                  String?  @db.VarChar(80)
+  state                 String?  @db.VarChar(80)
+  encryptedPan          String?  @db.Text
+  panLastFour           String?  @db.VarChar(4)
+  monthlyIncomeInr      Decimal? @db.Decimal(14, 2)
+  monthlyBudgetInr      Decimal? @db.Decimal(14, 2)
+  targetUtilisationPct  Decimal  @default(30.00) @db.Decimal(5, 2)
+  reminderDaysBefore    Int      @default(3)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model Consent {
+  id          String      @id @default(uuid()) @db.Uuid
+  userId      String      @db.Uuid
+  consentType ConsentType
+  version     String      @default("1.0") @db.VarChar(20)
+  granted     Boolean     @default(false)
+  grantedAt   DateTime?
+  revokedAt   DateTime?
+  ipAddress   String?     @db.VarChar(64)
+  userAgent   String?     @db.VarChar(255)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, consentType])
+  @@index([userId])
+  @@map("consents")
+}
+
+model RefreshSession {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  tokenHash   String    @unique @db.VarChar(128)
+  userAgent   String?   @db.VarChar(255)
+  ipAddress   String?   @db.VarChar(64)
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.VarChar(128)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model ReportingCalendar {
+  id                  String   @id @default(uuid()) @db.Uuid
+  name                String   @db.VarChar(150)
+  circularRef         String   @db.VarChar(120)
+  effectiveFrom       DateTime @db.Date
+  effectiveUntil      DateTime? @db.Date
+  referenceDaysJson   Json     // e.g. [9, 16, 23, -1] where -1 = last day of month
+  submissionDueDay    Int?     // e.g. 5th of next month for full file
+  isActiveDefault     Boolean  @default(false)
+  notes               String?  @db.Text
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  paymentPlans        PaymentPlan[]
+
+  @@index([isActiveDefault])
+  @@map("reporting_calendars")
+}
+
+model CreditReport {
+  id                  String       @id @default(uuid()) @db.Uuid
+  userId              String       @db.Uuid
+  bureauName          CreditBureau @default(OTHER)
+  reportDate          DateTime?    @db.Date
+  reportedScore       Int?
+  scoreRangeMin       Int?         @default(300)
+  scoreRangeMax       Int?         @default(900)
+  isSynthetic         Boolean      @default(false)
+  status              ReportStatus @default(UPLOADED)
+
+  // File metadata (actual PDF stored outside PostgreSQL in private S3/R2 or dev disk)
+  originalFilename    String       @db.VarChar(255)
+  storageProvider     String       @db.VarChar(40) // r2 | s3 | local_dev | synthetic_seed
+  storageKey          String       @db.VarChar(500)
+  mimeType            String       @default("application/pdf") @db.VarChar(100)
+  fileSizeBytes       Int
+  fileSha256          String       @db.VarChar(64)
+
+  // Extraction metadata
+  extractionMethod    String?      @db.VarChar(40) // pdfplumber | manual | fallback
+  parserUsed          String?      @db.VarChar(80)
+  confidenceScore     Decimal?     @db.Decimal(5, 2)
+  warningsJson        Json?
+  extractedDraftJson  Json?
+  encryptedPanRef     String?      @db.Text
+  maskedPan           String?      @db.VarChar(20)
+  confirmedAt         DateTime?
+
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accounts            CreditAccount[]
+  enquiries           CreditEnquiry[]
+  paymentPlans        PaymentPlan[]
+  previousComparisons ReportComparison[] @relation("PreviousReport")
+  latestComparisons   ReportComparison[] @relation("LatestReport")
+  disputes            Dispute[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, reportDate(sort: Desc)])
+  @@map("credit_reports")
+}
+
+model CreditAccount {
+  id                     String        @id @default(uuid()) @db.Uuid
+  userId                 String        @db.Uuid
+  reportId               String        @db.Uuid
+  lenderName             String        @db.VarChar(150)
+  maskedAccountNumber    String        @db.VarChar(64)
+  encryptedAccountRef    String?       @db.Text
+  accountMatchKey        String        @db.VarChar(255) // Normalized lender + masked tail + type
+  accountType            AccountType
+  ownershipType          OwnershipType @default(INDIVIDUAL)
+
+  // Financial figures strictly as DECIMAL (never FLOAT)
+  currentBalance         Decimal       @default(0.00) @db.Decimal(14, 2)
+  creditLimit            Decimal?      @db.Decimal(14, 2)
+  overdueAmount          Decimal       @default(0.00) @db.Decimal(14, 2)
+  minimumDue             Decimal?      @db.Decimal(14, 2)
+  emiAmount              Decimal?      @db.Decimal(14, 2)
+  interestRateApr        Decimal?      @db.Decimal(6, 2)
+  utilisationPct         Decimal?      @db.Decimal(7, 2)
+  lastPaymentAmount      Decimal?      @db.Decimal(14, 2)
+
+  dueDayOfMonth          Int?
+  nextDueDate            DateTime?     @db.Date
+  openedDate             DateTime?     @db.Date
+  closedDate             DateTime?     @db.Date
+  lastPaymentDate        DateTime?     @db.Date
+
+  accountStatus          AccountStatus @default(UNKNOWN)
+  paymentStatusText      String?       @db.VarChar(120)
+  daysPastDue            Int           @default(0)
+  extractionConfidence   Decimal?      @db.Decimal(5, 2)
+  userNotes              String?       @db.Text
+
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+
+  user                   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  report                 CreditReport     @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  paymentHistories       PaymentHistory[]
+  paymentActions         PaymentAction[]
+  disputes               Dispute[]
+
+  @@index([userId, reportId])
+  @@index([userId, accountMatchKey])
+  @@index([accountStatus])
+  @@map("credit_accounts")
+}
+
+model PaymentHistory {
+  id          String        @id @default(uuid()) @db.Uuid
+  accountId   String        @db.Uuid
+  monthYear   String        @db.VarChar(7) // YYYY-MM
+  dpdCode     String        @db.VarChar(16) // STD, 000, 030, 060, 090, SMA, etc.
+  dpdDays     Int           @default(0)
+  createdAt   DateTime      @default(now())
+
+  account     CreditAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, monthYear])
+  @@index([accountId])
+  @@map("payment_histories")
+}
+
+model CreditEnquiry {
+  id             String       @id @default(uuid()) @db.Uuid
+  reportId       String       @db.Uuid
+  enquirerName   String       @db.VarChar(150)
+  enquiryDate    DateTime     @db.Date
+  enquiryPurpose String       @db.VarChar(120)
+  enquiryAmount  Decimal?     @db.Decimal(14, 2)
+  createdAt      DateTime     @default(now())
+
+  report         CreditReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId, enquiryDate(sort: Desc)])
+  @@map("credit_enquiries")
+}
+
+model PaymentPlan {
+  id                         String             @id @default(uuid()) @db.Uuid
+  userId                     String             @db.Uuid
+  reportId                   String             @db.Uuid
+  reportingCalendarId        String?            @db.Uuid
+  name                       String             @db.VarChar(120)
+  monthlyBudget              Decimal            @db.Decimal(14, 2)
+  targetUtilisationPct       Decimal            @default(30.00) @db.Decimal(5, 2)
+  mandatoryTotal             Decimal            @db.Decimal(14, 2)
+  surplusAfterMandatory      Decimal            @db.Decimal(14, 2)
+  isBudgetSufficient         Boolean            @default(true)
+  shortfallAmount            Decimal            @default(0.00) @db.Decimal(14, 2)
+  totalPlannedPayment        Decimal            @db.Decimal(14, 2)
+  unallocatedAmount          Decimal            @default(0.00) @db.Decimal(14, 2)
+  currentCardUtilisationPct  Decimal?           @db.Decimal(7, 2)
+  projectedCardUtilisationPct Decimal?          @db.Decimal(7, 2)
+  projectedTotalOutstanding  Decimal            @db.Decimal(14, 2)
+  warningsJson               Json?
+  calculationSnapshotJson    Json?
+  isActive                   Boolean            @default(true)
+  planningStartDate          DateTime           @db.Date
+  createdAt                  DateTime           @default(now())
+  updatedAt                  DateTime           @updatedAt
+
+  user                       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  report                     CreditReport       @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportingCalendar          ReportingCalendar? @relation(fields: [reportingCalendarId], references: [id], onDelete: SetNull)
+  actions                    PaymentAction[]
+  comparisons                ReportComparison[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("payment_plans")
+}
+
+model PaymentAction {
+  id                          String                 @id @default(uuid()) @db.Uuid
+  planId                      String                 @db.Uuid
+  accountId                   String                 @db.Uuid
+  stepCategory                PaymentStepCategory
+  sequenceOrder               Int
+  recommendedAmount           Decimal                @db.Decimal(14, 2)
+  actualPaidAmount            Decimal?               @db.Decimal(14, 2)
+  balanceBefore               Decimal                @db.Decimal(14, 2)
+  remainingBalanceAfter       Decimal                @db.Decimal(14, 2)
+  utilisationBeforePct        Decimal?               @db.Decimal(7, 2)
+  expectedUtilisationAfterPct Decimal?               @db.Decimal(7, 2)
+  dueDate                     DateTime?              @db.Date
+  suggestedPaymentDate        DateTime               @db.Date
+  reportingReferenceDate      DateTime?              @db.Date
+  priority                    PriorityLevel
+  reason                      String                 @db.Text
+  status                      ActionCompletionStatus @default(PENDING)
+  paidDate                    DateTime?              @db.Date
+  notes                       String?                @db.Text
+  createdAt                   DateTime               @default(now())
+  updatedAt                   DateTime               @updatedAt
+
+  plan                        PaymentPlan            @relation(fields: [planId], references: [id], onDelete: Cascade)
+  account                     CreditAccount          @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([planId, sequenceOrder])
+  @@index([accountId])
+  @@index([suggestedPaymentDate])
+  @@map("payment_actions")
+}
+
+model ReportComparison {
+  id                  String         @id @default(uuid()) @db.Uuid
+  userId              String         @db.Uuid
+  previousReportId    String         @db.Uuid
+  latestReportId      String         @db.Uuid
+  paymentPlanId       String?        @db.Uuid
+  previousScore       Int?
+  latestScore         Int?
+  scoreDelta          Int?
+  previousTotalBal    Decimal        @db.Decimal(14, 2)
+  latestTotalBal      Decimal        @db.Decimal(14, 2)
+  previousUtilPct     Decimal?       @db.Decimal(7, 2)
+  latestUtilPct       Decimal?       @db.Decimal(7, 2)
+  verifiedCount       Int            @default(0)
+  partialCount        Int            @default(0)
+  notReflectedCount   Int            @default(0)
+  manualReviewCount   Int            @default(0)
+  summaryText         String         @db.Text
+  createdAt           DateTime       @default(now())
+
+  user                User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  previousReport      CreditReport   @relation("PreviousReport", fields: [previousReportId], references: [id], onDelete: Cascade)
+  latestReport        CreditReport   @relation("LatestReport", fields: [latestReportId], references: [id], onDelete: Cascade)
+  paymentPlan         PaymentPlan?   @relation(fields: [paymentPlanId], references: [id], onDelete: SetNull)
+  changes             ReportChange[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("report_comparisons")
+}
+
+model ReportChange {
+  id                 String             @id @default(uuid()) @db.Uuid
+  comparisonId       String             @db.Uuid
+  accountMatchKey    String?            @db.VarChar(255)
+  matchConfidence    String             @db.VarChar(20) // HIGH | MEDIUM | LOW | UNMATCHED
+  changeType         String             @db.VarChar(50)
+  fieldName          String             @db.VarChar(80)
+  accountLabel       String             @db.VarChar(200)
+  previousValue      String?            @db.VarChar(255)
+  latestValue        String?            @db.VarChar(255)
+  expectedValue      String?            @db.VarChar(255)
+  observedDelta      String?            @db.VarChar(120)
+  verificationStatus VerificationStatus
+  explanation        String             @db.Text
+  createdAt          DateTime           @default(now())
+
+  comparison         ReportComparison   @relation(fields: [comparisonId], references: [id], onDelete: Cascade)
+
+  @@index([comparisonId])
+  @@index([verificationStatus])
+  @@map("report_changes")
+}
+
+model Dispute {
+  id                       String         @id @default(uuid()) @db.Uuid
+  userId                   String         @db.Uuid
+  accountId                String?        @db.Uuid
+  reportId                 String?        @db.Uuid
+  bureauName               CreditBureau
+  lenderName               String         @db.VarChar(150)
+  maskedAccountNumber      String?        @db.VarChar(64)
+  issueCategory            String         @db.VarChar(120)
+  issueSummary             String         @db.Text
+  reportedValue            String?        @db.VarChar(255)
+  expectedValue            String?        @db.VarChar(255)
+  draftLetter              String?        @db.Text
+  status                   DisputeStatus  @default(DRAFT)
+  submittedTo              String?        @db.VarChar(20) // LENDER | BUREAU | BOTH
+  complaintReferenceNumber String?        @db.VarChar(120)
+  submittedDate            DateTime?      @db.Date
+  resolutionDate           DateTime?      @db.Date
+  resolutionNotes          String?        @db.Text
+  accuracyAttestedAt       DateTime?
+  historyJson              Json?
+  createdAt                DateTime       @default(now())
+  updatedAt                DateTime       @updatedAt
+
+  user                     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account                  CreditAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  report                   CreditReport?  @relation(fields: [reportId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status])
+  @@map("disputes")
+}
+
+model Notification {
+  id            String           @id @default(uuid()) @db.Uuid
+  userId        String           @db.Uuid
+  type          NotificationType
+  title         String           @db.VarChar(160)
+  message       String           @db.Text
+  actionUrl     String?          @db.VarChar(255)
+  referenceDate DateTime?        @db.Date
+  dedupeKey     String?          @db.VarChar(160)
+  isRead        Boolean          @default(false)
+  readAt        DateTime?
+  createdAt     DateTime         @default(now())
+
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, isRead, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String?  @db.Uuid
+  action       String   @db.VarChar(100)
+  resourceType String   @db.VarChar(60)
+  resourceId   String?  @db.VarChar(120)
+  ipAddress    String?  @db.VarChar(64)
+  userAgent    String?  @db.VarChar(255)
+  metadataJson Json?
+  createdAt    DateTime @default(now())
+
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([action])
+  @@map("audit_logs")
+}
