@@ -42,6 +42,7 @@ userRouter.get(
           monthlyBudgetInr: user.profile?.monthlyBudgetInr ? Number(user.profile.monthlyBudgetInr) : null,
           targetUtilisationPct: user.profile ? Number(user.profile.targetUtilisationPct) : 30,
           reminderDaysBefore: user.profile?.reminderDaysBefore ?? 3,
+          salaryDayOfMonth: user.profile?.salaryDayOfMonth ?? null,
         },
         consents: user.consents.map((c) => ({
           consentType: c.consentType,
@@ -81,6 +82,7 @@ userRouter.patch(
       if (body.monthlyBudgetInr !== undefined) profileData.monthlyBudgetInr = body.monthlyBudgetInr;
       if (body.targetUtilisationPct !== undefined) profileData.targetUtilisationPct = body.targetUtilisationPct;
       if (body.reminderDaysBefore !== undefined) profileData.reminderDaysBefore = body.reminderDaysBefore;
+      if (body.salaryDayOfMonth !== undefined) profileData.salaryDayOfMonth = body.salaryDayOfMonth;
       if (body.panLastFour !== undefined) {
         profileData.panLastFour = body.panLastFour;
         profileData.encryptedPan = body.panLastFour ? encryptField(`XXXXXX${body.panLastFour}`) : null;
@@ -151,6 +153,7 @@ userRouter.patch(
               monthlyBudgetInr: updated.profile?.monthlyBudgetInr ? Number(updated.profile.monthlyBudgetInr) : null,
               targetUtilisationPct: updated.profile ? Number(updated.profile.targetUtilisationPct) : 30,
               reminderDaysBefore: updated.profile?.reminderDaysBefore ?? 3,
+              salaryDayOfMonth: updated.profile?.salaryDayOfMonth ?? null,
             },
             consents: updated.consents.map((c) => ({
               consentType: c.consentType,

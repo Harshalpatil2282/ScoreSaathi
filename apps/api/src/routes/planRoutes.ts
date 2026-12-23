@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  buildPaydaySplitChecklist,
   buildPlanIcsCalendar,
   createPlanSchema,
   updatePlanActionSchema,
@@ -295,6 +296,76 @@ planRouter.get(
           paidDate: a.paidDate?.toISOString().slice(0, 10) ?? null,
           notes: a.notes,
         })),
+      },
+    });
+  }),
+);
+
+// GET /api/plans/:id/payday-split?salaryDay=1 — Deterministic Payday Split Checklist
+planRouter.get(
+  '/:id/payday-split',
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    const userId = req.userId!;
+    const [plan, profile] = await Promise.all([
+      prisma.paymentPlan.findFirst({
+        where: { id: String(req.params.id), userId },
+        include: {
+          actions: {
+            include: { account: { select: { lenderName: true, maskedAccountNumber: true, accountType: true } } },
+            orderBy: { sequenceOrder: 'asc' },
+          },
+        },
+      }),
+      prisma.userProfile.findUnique({ where: { userId }, select: { salaryDayOfMonth: true } }),
+    ]);
+
+    if (!plan) throw new NotFoundError('Payment plan not found.');
+
+    const salaryDayQuery =
+      typeof req.query.salaryDay === 'string' && req.query.salaryDay.trim() !== ''
+        ? Number(req.query.salaryDay)
+        : undefined;
+    const salaryDayOfMonth =
+      salaryDayQuery !== undefined && Number.isFinite(salaryDayQuery) && salaryDayQuery >= 1 && salaryDayQuery <= 31
+        ? Math.round(salaryDayQuery)
+        : (profile?.salaryDayOfMonth ?? 1);
+
+    const asOfQuery =
+      typeof req.query.asOfDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.query.asOfDate)
+        ? req.query.asOfDate
+        : undefined;
+
+    const split = buildPaydaySplitChecklist({
+      planName: plan.name,
+      monthlyBudget: decimalToNumber(plan.monthlyBudget),
+      mandatoryTotal: decimalToNumber(plan.mandatoryTotal),
+      isBudgetSufficient: plan.isBudgetSufficient,
+      shortfallAmount: decimalToNumber(plan.shortfallAmount),
+      salaryDayOfMonth,
+      asOfDate: asOfQuery,
+      actions: plan.actions.map((a) => ({
+        id: a.id,
+        accountId: a.accountId,
+        lenderName: a.account.lenderName,
+        maskedAccountNumber: a.account.maskedAccountNumber,
+        accountType: a.account.accountType,
+        stepCategory: a.stepCategory,
+        recommendedAmount: decimalToNumber(a.recommendedAmount),
+        actualPaidAmount: decimalToNullableNumber(a.actualPaidAmount),
+        dueDate: a.dueDate?.toISOString().slice(0, 10) ?? null,
+        suggestedPaymentDate: a.suggestedPaymentDate.toISOString().slice(0, 10),
+        priority: a.priority,
+        status: a.status,
+      })),
+    });
+
+    res.json({
+      success: true,
+      data: {
+        planId: plan.id,
+        planName: plan.name,
+        savedSalaryDay: profile?.salaryDayOfMonth ?? null,
+        ...split,
       },
     });
   }),
