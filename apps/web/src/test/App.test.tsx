@@ -8,17 +8,25 @@ import { AuthProvider } from '../context/AuthContext';
 import { ToastProvider } from '../context/ToastContext';
 
 describe('ScoreSaathi Frontend Smoke Tests', () => {
-  it('renders LandingPage with 3-stage workflow and disclaimer', () => {
+  it('renders LandingPage with credit improvement title, workflow, and interactive preview tabs', () => {
     render(
       <MemoryRouter>
         <LandingPage />
       </MemoryRouter>,
     );
-    expect(screen.getByText(/Understand your credit report/i)).toBeInTheDocument();
+    expect(screen.getByText(/Improve your credit score with a clear plan/i)).toBeInTheDocument();
     expect(screen.getByText(/Stage 01 • Plan/i)).toBeInTheDocument();
     expect(screen.getByText(/Stage 02 • Act/i)).toBeInTheDocument();
     expect(screen.getByText(/Stage 03 • Verify/i)).toBeInTheDocument();
     expect(screen.getByText(/Synthetic Preview/i)).toBeInTheDocument();
+    expect(screen.getByText(/Safe-to-Spend ₹ Limit per Card/i)).toBeInTheDocument();
+    expect(screen.getByText(/One-Tap Phone Calendar Export/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Card Picker' }));
+    expect(screen.getByText(/Recommended Split Strategy/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Payday Split' }));
+    expect(screen.getByText(/Exact ₹ Reconciliation/i)).toBeInTheDocument();
   });
 
   it('validates empty LoginPage form submission cleanly', async () => {
