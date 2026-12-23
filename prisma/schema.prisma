@@ -170,6 +170,7 @@ model UserProfile {
   monthlyBudgetInr      Decimal? @db.Decimal(14, 2)
   targetUtilisationPct  Decimal  @default(30.00) @db.Decimal(5, 2)
   reminderDaysBefore    Int      @default(3)
+  salaryDayOfMonth      Int?
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
 
