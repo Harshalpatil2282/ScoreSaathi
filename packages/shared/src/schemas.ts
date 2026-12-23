@@ -51,6 +51,7 @@ export const updateProfileSchema = z.object({
   monthlyBudgetInr: z.number().nonnegative().max(100000000).optional().nullable(),
   targetUtilisationPct: z.number().min(5).max(80).optional(),
   reminderDaysBefore: z.number().int().min(1).max(15).optional(),
+  salaryDayOfMonth: z.number().int().min(1).max(31).nullable().optional(),
   panLastFour: z.string().regex(/^[A-Z0-9]{4}$/, 'Only last 4 characters allowed').optional().nullable(),
   consents: z
     .array(
