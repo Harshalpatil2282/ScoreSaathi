@@ -14,6 +14,7 @@ import { UploadReportPage } from './pages/UploadReportPage';
 import { ReportReviewPage } from './pages/ReportReviewPage';
 import { AccountsPage } from './pages/AccountsPage';
 import { CardPickerPage } from './pages/CardPickerPage';
+import { PaydaySplitPage } from './pages/PaydaySplitPage';
 import { PlannerPage } from './pages/PlannerPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { CoachPage } from './pages/CoachPage';
@@ -96,6 +97,7 @@ export const App: React.FC = () => {
               <Route path="/reports/review" element={<ReportReviewPage />} />
               <Route path="/accounts" element={<AccountsPage />} />
               <Route path="/card-picker" element={<CardPickerPage />} />
+              <Route path="/payday-split" element={<PaydaySplitPage />} />
               <Route path="/planner" element={<PlannerPage />} />
               <Route path="/calendar" element={<CalendarPage />} />
               <Route path="/coach" element={<CoachPage />} />

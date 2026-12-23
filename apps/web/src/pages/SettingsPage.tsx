@@ -25,6 +25,7 @@ export const SettingsPage: React.FC = () => {
     monthlyBudgetInr: '',
     targetUtilisationPct: '30',
     reminderDaysBefore: '3',
+    salaryDayOfMonth: '',
   });
 
   useEffect(() => {
@@ -43,6 +44,7 @@ export const SettingsPage: React.FC = () => {
             monthlyBudgetInr: d.profile?.monthlyBudgetInr ? String(d.profile.monthlyBudgetInr) : '',
             targetUtilisationPct: String(d.profile?.targetUtilisationPct ?? 30),
             reminderDaysBefore: String(d.profile?.reminderDaysBefore ?? 3),
+            salaryDayOfMonth: d.profile?.salaryDayOfMonth ? String(d.profile.salaryDayOfMonth) : '',
           });
         }
       } catch (err) {
@@ -68,6 +70,7 @@ export const SettingsPage: React.FC = () => {
         monthlyBudgetInr: form.monthlyBudgetInr ? Number(form.monthlyBudgetInr) : null,
         targetUtilisationPct: Number(form.targetUtilisationPct) || 30,
         reminderDaysBefore: Number(form.reminderDaysBefore) || 3,
+        salaryDayOfMonth: form.salaryDayOfMonth ? Number(form.salaryDayOfMonth) : null,
       });
       await refreshUser();
       showToast('Profile and financial preferences updated.', 'success');
@@ -130,6 +133,19 @@ export const SettingsPage: React.FC = () => {
             <div className="field-group">
               <label className="field-label">Target Utilisation Guideline (%)</label>
               <input type="number" min={5} max={80} className="input num" value={form.targetUtilisationPct} onChange={(e) => setForm({ ...form, targetUtilisationPct: e.target.value })} />
+            </div>
+            <div className="field-group">
+              <label className="field-label">Salary Day of Month (1–31)</label>
+              <input
+                type="number"
+                min={1}
+                max={31}
+                className="input num"
+                placeholder="e.g. 1 or 30"
+                value={form.salaryDayOfMonth}
+                onChange={(e) => setForm({ ...form, salaryDayOfMonth: e.target.value })}
+              />
+              <span className="field-hint">Used by your Payday Split Checklist (clamps safely in Feb).</span>
             </div>
             <div className="field-group">
               <label className="field-label">Preferred Language</label>

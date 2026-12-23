@@ -9,7 +9,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { CheckCircle2, Sparkles, WalletCards } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CalendarCheck2, CheckCircle2, Sparkles, WalletCards } from 'lucide-react';
 import { MANDATORY_DISCLAIMERS } from '@scoresaathi/shared';
 import { AlertBanner, Badge, Button, Card, LoadingScreen, StatCard } from '../components/ui';
 import { CalendarExportModal, CalendarSyncButton } from '../components/CalendarExportModal';
@@ -312,11 +313,18 @@ export const PlannerPage: React.FC = () => {
             title="Prioritised Payment Schedule"
             subtitle="Mark actions complete as you pay your lenders"
             action={
-              <CalendarSyncButton
-                size="sm"
-                label="Add to Phone Calendar"
-                onClick={() => setShowCalendarExport(true)}
-              />
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <Link to="/payday-split">
+                  <Button variant="secondary" size="sm">
+                    <CalendarCheck2 size={14} /> Payday Checklist
+                  </Button>
+                </Link>
+                <CalendarSyncButton
+                  size="sm"
+                  label="Add to Phone Calendar"
+                  onClick={() => setShowCalendarExport(true)}
+                />
+              </div>
             }
           >
             <div className="table-scroll">

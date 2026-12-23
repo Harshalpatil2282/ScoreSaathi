@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
   CalendarClock,
+  CalendarCheck2,
   CreditCard,
   FileSearch,
   GitCompareArrows,
@@ -48,6 +49,7 @@ const NAV_GROUPS = [
     label: 'Act',
     items: [
       { to: '/planner', label: 'Payment Planner', icon: WalletCards },
+      { to: '/payday-split', label: 'Payday Split', icon: CalendarCheck2 },
       { to: '/card-picker', label: 'Card Picker', icon: ScanLine },
       { to: '/calendar', label: 'Payment Calendar', icon: CalendarClock },
       { to: '/coach', label: 'AI Credit Coach', icon: MessageSquareText },
