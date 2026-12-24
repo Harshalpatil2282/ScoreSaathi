@@ -10,6 +10,7 @@ An India-focused, **INR-first** credit health, deterministic repayment planning,
 
 <p>
   <a href="https://scoresaathi-web.onrender.com"><img src="https://img.shields.io/badge/Live%20App-Render%20Static-0D9488?style=flat-square&logo=render&logoColor=white" alt="Live App" /></a>
+  <a href="https://drive.google.com/file/d/19CcMiIAfZzmSLuq_ssYbCSxuDdJMUpZW/view?usp=sharing"><img src="https://img.shields.io/badge/Presentation-View%20PPT%20Slides-4285F4?style=flat-square&logo=googledrive&logoColor=white" alt="View Presentation" /></a>
   <a href="https://scoresaathi-api.onrender.com/health"><img src="https://img.shields.io/badge/API-Health%20Check-0F2942?style=flat-square&logo=express&logoColor=white" alt="API Health" /></a>
   <img src="https://img.shields.io/badge/Tests-76%2F76%20Passing-16A34A?style=flat-square&logo=vitest&logoColor=white" alt="Tests Passing" />
   <img src="https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19" />
@@ -19,9 +20,18 @@ An India-focused, **INR-first** credit health, deterministic repayment planning,
   <img src="https://img.shields.io/badge/Languages-EN%20%7C%20%E0%A4%B9%E0%A4%BF%20%7C%20%E0%A4%AE-D97706?style=flat-square" alt="Multilingual" />
 </p>
 
-**[Live Demo](#-live-deployment--demo-credentials)** • **[Architecture](#-system-architecture)** • **[UML & Flow Diagrams](#-uml-sequence--logic-diagrams)** • **[Features](#-key-features)** • **[Quick Start](#-local-development)** • **[API Overview](#-api-overview)**
+**[Live Demo](#-live-deployment--demo-credentials)** • **[Presentation (PPT)](#-project-presentation)** • **[Architecture](#-system-architecture)** • **[UML & Flow Diagrams](#-uml-sequence--logic-diagrams)** • **[Features](#-key-features)** • **[Quick Start](#-local-development)** • **[API Overview](#-api-overview)**
 
 </div>
+
+---
+
+## 📊 Project Presentation
+
+> [!IMPORTANT]
+> **Watch / Read the Full ScoreSaathi Presentation Deck** — covers the problem statement, user story, credit-score fundamentals, research gap, live workflow demo, architecture, security, and future scope.
+>
+> 🔗 **[Open ScoreSaathi Presentation (Google Drive)](https://drive.google.com/file/d/19CcMiIAfZzmSLuq_ssYbCSxuDdJMUpZW/view?usp=sharing)**
 
 ---
 
